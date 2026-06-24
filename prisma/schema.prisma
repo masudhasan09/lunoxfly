@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -20,5 +20,83 @@ model User {
   avatar    String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  posts    Post[]
+  bookings Booking[]
 }
 
+model Post {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String?
+  content     String
+  coverImage  String?
+  tags        String[]
+  published   Boolean  @default(false)
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  service   String
+  message   String?
+  date      DateTime
+  status    String   @default("pending")
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  title       String
+  category    String   @default("Commercial")
+  client      String?
+  embedUrl    String
+  thumbnail   String?
+  description String?
+  duration    String?
+  platform    String   @default("youtube")  // youtube | youtube-short | vimeo | instagram | facebook
+  aspectRatio String   @default("16:9")     // 16:9 | 9:16
+  views       Int      @default(0)
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PricingPlan {
+  id          String   @id @default(cuid())
+  planKey     String   @unique   // "starter" | "advance" | "custom"
+  name        String
+  tagline     String
+  price       Int
+  popular     Boolean  @default(false)
+  features    String   // JSON array string
+  notIncluded String   // JSON array string
+  sortOrder   Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}

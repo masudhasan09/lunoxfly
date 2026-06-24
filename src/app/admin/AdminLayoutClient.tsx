@@ -26,7 +26,7 @@ const ALL_NAV_ITEMS = [
   { href: '/admin/services', label: 'Services', icon: Briefcase, roles: ['ADMIN', 'EDITOR'] },
   { href: '/admin/pricing', label: 'Pricing', icon: DollarSign, roles: ['ADMIN', 'PRICING_MGR'] },
   { href: '/admin/bookings', label: 'Bookings', icon: Calendar, roles: ['ADMIN', 'EDITOR'] },
-  { href: '/admin/comments', label: 'Comments', icon: MessageSquare, roles: ['ADMIN', 'EDITOR'] },
+  { href: '/admin/messages', label: 'Messages', icon: MessageSquare, roles: ['ADMIN', 'EDITOR'] },
   { href: '/admin/settings', label: 'Settings', icon: Settings, roles: ['ADMIN'] },
 ];
 
@@ -63,7 +63,7 @@ export default function AdminLayoutClient({ children, user }: { children: React.
         </div>
         {(sidebarOpen || mobile) && (
           <div>
-            <p className="font-heading font-bold text-white text-sm">FrameCraft</p>
+            <p className="font-heading font-bold text-white text-sm">LunoxFly</p>
             <p className="text-[10px] text-white/40">Admin Panel</p>
           </div>
         )}

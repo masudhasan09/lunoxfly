@@ -54,7 +54,7 @@ export default function DashboardLayoutClient({ children, user }: { children: Re
           <Play className="w-4 h-4 text-white fill-white" />
         </div>
         <div>
-          <p className="font-heading font-bold text-white text-sm">FrameCraft</p>
+          <p className="font-heading font-bold text-white text-sm">LunoxFly</p>
           <p className="text-[10px] text-white/40">Member Portal</p>
         </div>
         {onClose && (

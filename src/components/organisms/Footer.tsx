@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { Play, Twitter, Instagram, Youtube, Linkedin, ArrowUpRight, Mail } from 'lucide-react';
 import { NAV_LINKS } from '@/lib/data';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-const SOCIAL_LINKS = [
-  { icon: Youtube, href: '#', label: 'YouTube' },
-  { icon: Instagram, href: '#', label: 'Instagram' },
-  { icon: Twitter, href: '#', label: 'Twitter / X' },
-  { icon: Linkedin, href: '#', label: 'LinkedIn' },
+const SOCIAL_ICONS = [
+  { icon: Youtube, key: 'youtube', label: 'YouTube' },
+  { icon: Instagram, key: 'instagram', label: 'Instagram' },
+  { icon: Twitter, key: 'twitter', label: 'Twitter / X' },
+  { icon: Linkedin, key: 'linkedin', label: 'LinkedIn' },
 ];
 
 const QUICK_LINKS = [
@@ -29,6 +29,24 @@ const LEGAL_LINKS = [
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [socialLinks, setSocialLinks] = useState<Record<string, string>>({});
+  const [contactEmail, setContactEmail] = useState('hello@lunoxflystudio.com');
+
+  // Load social links + contact email from settings
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => r.json())
+      .then((data: Record<string, string>) => {
+        setSocialLinks({
+          youtube: data.youtube || '',
+          instagram: data.instagram || '',
+          twitter: data.twitter || '',
+          linkedin: data.linkedin || '',
+        });
+        if (data.email) setContactEmail(data.email);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,7 +73,7 @@ export default function Footer() {
                 <Play className="w-4 h-4 text-white fill-white" />
               </div>
               <div className="flex flex-col leading-tight">
-                <span className="font-heading font-bold text-white text-lg">FrameCraft</span>
+                <span className="font-heading font-bold text-white text-lg">LunoxFly</span>
                 <span className="text-[10px] text-white/40 tracking-widest uppercase">Studio</span>
               </div>
             </Link>
@@ -83,18 +101,24 @@ export default function Footer() {
                 </form>
               )}
             </div>
-            {/* Socials */}
+            {/* Socials — loaded from settings */}
             <div className="flex items-center gap-3">
-              {SOCIAL_LINKS.map(({ icon: Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/08 border border-white/06 hover:border-white/15 transition-all duration-200"
-                >
-                  <Icon className="w-4 h-4" />
-                </a>
-              ))}
+              {SOCIAL_ICONS.map(({ icon: Icon, key, label }) => {
+                const href = socialLinks[key];
+                if (!href) return null;
+                return (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="w-9 h-9 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/08 border border-white/06 hover:border-white/15 transition-all duration-200"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                );
+              })}
             </div>
           </div>
 
@@ -120,13 +144,13 @@ export default function Footer() {
           <div>
             <p className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-5">Get in Touch</p>
             <div className="flex flex-col gap-4">
-              <a href="mailto:hello@framecraftstudio.com" className="flex items-start gap-3 group">
+              <a href={`mailto:${contactEmail}`} className="flex items-start gap-3 group">
                 <div className="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-brand-500/20 transition-all">
                   <Mail className="w-3.5 h-3.5 text-brand-400" />
                 </div>
                 <div>
                   <p className="text-xs text-white/40 mb-0.5">Email Us</p>
-                  <p className="text-sm text-white/70 group-hover:text-white transition-colors">hello@framecraftstudio.com</p>
+                  <p className="text-sm text-white/70 group-hover:text-white transition-colors">{contactEmail}</p>
                 </div>
               </a>
               <div className="glass-card p-4 mt-2">
@@ -145,7 +169,7 @@ export default function Footer() {
         <div className="section-divider mt-12 mb-6" />
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-white/30">
-            © {new Date().getFullYear()} FrameCraft Studio. All rights reserved.
+            © {new Date().getFullYear()} LunoxFly. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             {LEGAL_LINKS.map((link) => (

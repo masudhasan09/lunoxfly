@@ -3,6 +3,9 @@ node_modules/
 /.pnp
 .pnp.js
 
+# scripts (local dev setup only — contains DB setup hints)
+/scripts/
+
 # testing
 /coverage
 
@@ -39,7 +42,11 @@ next-env.d.ts
 # prisma
 prisma/*.db
 prisma/*.db-journal
+prisma/prisma/
 
 # editors
 .vscode/
 .idea/
+
+# ai/planning artifacts
+implementation_plan.md

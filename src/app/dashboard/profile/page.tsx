@@ -6,8 +6,8 @@ import toast from 'react-hot-toast';
 
 export default function DashboardProfilePage() {
   const [profile, setProfile] = useState({
-    name: 'Sofia Chen', bio: 'Content Manager & Video Editor at FrameCraft Studio. Passionate about motion graphics and storytelling.',
-    email: 'member@framecraft.com', website: '', youtube: '', instagram: '', twitter: '',
+    name: 'Sofia Chen', bio: 'Content Manager & Video Editor at LunoxFly. Passionate about motion graphics and storytelling.',
+    email: 'member@lunoxfly.com', website: '', youtube: '', instagram: '', twitter: '',
     currentPassword: '', newPassword: '', confirmPassword: '',
   });
 

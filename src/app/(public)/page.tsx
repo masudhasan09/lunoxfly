@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import ScrollReveal from '@/components/ScrollReveal';
+import ScrollReveal from '@/components/atoms/ScrollReveal';
 import { PORTFOLIO_ITEMS, SERVICES, TESTIMONIALS, STATS, BLOG_POSTS } from '@/lib/data';
 import { formatNumber, formatDate } from '@/lib/utils';
 import {
@@ -136,7 +136,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-base sm:text-xl text-white/55 max-w-2xl mx-auto leading-relaxed mb-10 animate-fade-up" style={{ animationDelay: '0.2s' }}>
-            FrameCraft Studio delivers world-class video editing, color grading, and motion graphics that captivate audiences and grow brands — on time, every time.
+            LunoxFly delivers world-class video editing, color grading, and motion graphics that captivate audiences and grow brands — on time, every time.
           </p>
 
           {/* CTAs */}

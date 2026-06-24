@@ -8,9 +8,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   if (!session) redirect('/login');
 
-  // Only ADMIN and EDITOR can access /admin (PRICING_MGR goes to /dashboard)
-  const allowedRoles = ['ADMIN', 'EDITOR', 'PRICING_MGR'];
-  if (!allowedRoles.includes(session.user.role)) redirect('/dashboard');
+  // PRICING_MGR has a dedicated /pricing-manager portal, not the admin panel
+  const allowedRoles = ['ADMIN', 'EDITOR'];
+  if (!allowedRoles.includes(session.user.role)) {
+    if (session.user.role === 'PRICING_MGR') redirect('/pricing-manager');
+    else redirect('/dashboard');
+  }
 
   return (
     <AdminLayoutClient user={session.user}>

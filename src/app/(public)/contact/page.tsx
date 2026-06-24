@@ -1,21 +1,44 @@
 'use client';
 
-import ScrollReveal from '@/components/ScrollReveal';
-import { Mail, MapPin, Clock, Send, MessageSquare } from 'lucide-react';
-import { useState } from 'react';
+import ScrollReveal from '@/components/atoms/ScrollReveal';
+import { Mail, MapPin, Clock, Send, MessageSquare, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [loading, setLoading] = useState(false);
+  const [officeHours, setOfficeHours] = useState('Mon – Fri, 9am – 6pm EST');
+  const [contactEmail, setContactEmail] = useState('hello@lunoxflystudio.com');
+
+  // Load office hours + email from settings
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => r.json())
+      .then((data: Record<string, string>) => {
+        if (data.officeHours) setOfficeHours(data.officeHours);
+        if (data.email) setContactEmail(data.email);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    setLoading(false);
-    toast.success("Message sent! We'll reply within 24 hours.");
-    setForm({ name: '', email: '', subject: '', message: '' });
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error();
+      toast.success("Message sent! We'll reply within 24 hours.");
+      setForm({ name: '', email: '', subject: '', message: '' });
+    } catch {
+      toast.error('Failed to send message. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -42,8 +65,8 @@ export default function ContactPage() {
           {/* Info */}
           <aside className="flex flex-col gap-5">
             {[
-              { icon: Mail, title: 'Email Us', value: 'hello@framecraftstudio.com', sub: 'We reply within 24 hours' },
-              { icon: Clock, title: 'Office Hours', value: 'Mon – Fri, 9am – 6pm EST', sub: 'Available for calls during these hours' },
+              { icon: Mail, title: 'Email Us', value: contactEmail, sub: 'We reply within 24 hours' },
+              { icon: Clock, title: 'Office Hours', value: officeHours, sub: 'Available for calls during these hours' },
               { icon: MapPin, title: 'Location', value: 'Remote-first Studio', sub: 'Serving clients worldwide' },
             ].map(({ icon: Icon, title, value, sub }) => (
               <div key={title} className="glass-card p-6 flex gap-4 items-start">
@@ -58,13 +81,6 @@ export default function ContactPage() {
               </div>
             ))}
 
-            <div className="glass-card p-6">
-              <div className="flex items-center gap-1.5 mb-2">
-                <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-xs text-green-400 font-medium">Accepting new projects</span>
-              </div>
-              <p className="text-xs text-white/40">Next available start date: within 1 week</p>
-            </div>
           </aside>
 
           {/* Form */}
@@ -91,7 +107,8 @@ export default function ContactPage() {
                   <textarea id="contact-message" rows={6} placeholder="Tell us about your project, timeline, and budget..." className="form-input resize-none text-sm" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
                 </div>
                 <button type="submit" disabled={loading} className="btn-primary py-3.5 justify-center disabled:opacity-60">
-                  {loading ? <span className="flex items-center gap-2"><span className="spinner" /> Sending…</span>
+                  {loading
+                    ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Sending…</span>
                     : <span className="flex items-center gap-2"><Send className="w-4 h-4" /> Send Message</span>}
                 </button>
               </form>

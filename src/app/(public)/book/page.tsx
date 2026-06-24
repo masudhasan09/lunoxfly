@@ -1,11 +1,12 @@
-import ScrollReveal from '@/components/ScrollReveal';
+import ScrollReveal from '@/components/atoms/ScrollReveal';
 import { Calendar, Clock, Video, CheckCircle2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { prisma } from '@/lib/prisma';
 
 export const metadata: Metadata = {
   title: 'Book a Call',
-  description: 'Schedule a free 30-minute strategy call with the FrameCraft Studio team. Discuss your project and get a custom quote.',
+  description: 'Schedule a free 30-minute strategy call with the LunoxFly team. Discuss your project and get a custom quote.',
 };
 
 const BENEFITS = [
@@ -16,7 +17,17 @@ const BENEFITS = [
   'Discuss timeline & budget',
 ];
 
-export default function BookPage() {
+async function getCalendarUrl(): Promise<string> {
+  try {
+    const setting = await prisma.setting.findUnique({ where: { key: 'calendarUrl' } });
+    return setting?.value ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export default async function BookPage() {
+  const calendarUrl = await getCalendarUrl();
 
   return (
     <>
@@ -32,7 +43,7 @@ export default function BookPage() {
               Book a <span className="gradient-text">Free Call</span>
             </h1>
             <p className="text-white/55 text-lg max-w-xl mx-auto">
-              Pick a time that works for you. We&apos;ll discuss your vision and show you exactly how FrameCraft can elevate your content.
+              Pick a time that works for you. We&apos;ll discuss your vision and show you exactly how LunoxFly can elevate your content.
             </p>
           </ScrollReveal>
         </div>
@@ -86,17 +97,27 @@ export default function BookPage() {
           <ScrollReveal direction="right">
             <div className="glass-card p-4 lg:p-6 overflow-hidden rounded-2xl">
               <p className="text-xs text-white/40 mb-4 text-center uppercase tracking-widest">Select a date & time below</p>
-              <div className="rounded-xl overflow-hidden bg-white">
-                <iframe
-                  src="https://calendar.app.google/Ze2TVMqR2kFCQLc6A"
-                  title="Book a call with FrameCraft Studio"
-                  width="100%"
-                  height="700"
-                  frameBorder="0"
-                  style={{ border: 0 }}
-                  aria-label="Google Calendar appointment scheduling"
-                />
-              </div>
+              {calendarUrl ? (
+                <div className="rounded-xl overflow-hidden bg-white">
+                  <iframe
+                    src={calendarUrl}
+                    title="Book a call with LunoxFly"
+                    width="100%"
+                    height="700"
+                    frameBorder="0"
+                    style={{ border: 0 }}
+                    aria-label="Google Calendar appointment scheduling"
+                  />
+                </div>
+              ) : (
+                <div className="rounded-xl bg-white/05 border border-white/08 flex flex-col items-center justify-center gap-3 h-[400px]">
+                  <Calendar className="w-10 h-10 text-white/20" />
+                  <p className="text-sm text-white/40 text-center max-w-xs">
+                    No calendar URL set yet. Add your Google Calendar scheduling link in{' '}
+                    <span className="text-brand-400">Admin → Settings → Google Calendar Booking</span>.
+                  </p>
+                </div>
+              )}
             </div>
           </ScrollReveal>
         </div>

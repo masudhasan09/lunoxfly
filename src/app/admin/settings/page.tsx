@@ -1,27 +1,70 @@
 'use client';
 
-import { useState } from 'react';
-import { Save, Globe, Mail, Image as ImageIcon, Youtube, Instagram, Twitter, Linkedin } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Save, Globe, Mail, Clock, Youtube, Instagram, Twitter, Linkedin, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState({
-    siteName: 'FrameCraft Studio',
-    tagline: 'Premium Video Editing Agency',
-    email: 'hello@framecraftstudio.com',
-    analyticsId: 'G-XXXXXXXXXX',
-    youtube: 'https://youtube.com/@framecraftstudio',
-    instagram: 'https://instagram.com/framecraftstudio',
-    twitter: 'https://twitter.com/framecraftstudio',
-    linkedin: 'https://linkedin.com/company/framecraftstudio',
-    calendarUrl: 'https://calendar.google.com/calendar/appointments/schedules/YOUR_SCHEDULE_ID',
-    allowComments: true,
-    requireCommentApproval: true,
-    allowSignups: true,
-    requireSignupApproval: true,
-  });
+const DEFAULTS = {
+  siteName: 'LunoxFly',
+  tagline: 'Premium Video Editing Agency',
+  email: 'hello@lunoxflystudio.com',
+  officeHours: 'Mon – Fri, 9am – 6pm EST',
+  analyticsId: 'G-XXXXXXXXXX',
+  youtube: 'https://youtube.com/@lunoxflystudio',
+  instagram: 'https://instagram.com/lunoxflystudio',
+  twitter: 'https://twitter.com/lunoxflystudio',
+  linkedin: 'https://linkedin.com/company/lunoxflystudio',
+  calendarUrl: '',
+  allowComments: 'true',
+  requireCommentApproval: 'true',
+  allowSignups: 'true',
+  requireSignupApproval: 'true',
+};
 
-  const save = () => toast.success('Settings saved!');
+export default function AdminSettingsPage() {
+  const [settings, setSettings] = useState(DEFAULTS);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  // Load settings from DB on mount
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => r.json())
+      .then((data: Record<string, string>) => {
+        setSettings((prev) => ({ ...prev, ...data }));
+      })
+      .catch(() => toast.error('Could not load settings'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings),
+      });
+      if (!res.ok) throw new Error();
+      toast.success('Settings saved!');
+    } catch {
+      toast.error('Failed to save settings');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const bool = (key: keyof typeof settings) => settings[key] === 'true';
+  const toggleBool = (key: keyof typeof settings) =>
+    setSettings((prev) => ({ ...prev, [key]: prev[key] === 'true' ? 'false' : 'true' }));
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-32">
+        <Loader2 className="w-6 h-6 text-brand-400 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8 max-w-3xl">
@@ -47,11 +90,24 @@ export default function AdminSettingsPage() {
             <input type="email" value={settings.email} onChange={(e) => setSettings({ ...settings, email: e.target.value })} className="form-input h-11 text-sm" />
           </div>
           <div>
+            <label className="text-xs text-white/50 mb-1.5 block flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" /> Office Hours <span className="text-white/25">(shown on Contact page)</span>
+            </label>
+            <input
+              type="text"
+              value={settings.officeHours}
+              onChange={(e) => setSettings({ ...settings, officeHours: e.target.value })}
+              placeholder="e.g. Mon – Fri, 9am – 6pm EST"
+              className="form-input h-11 text-sm"
+            />
+          </div>
+          <div>
             <label className="text-xs text-white/50 mb-1.5 block">Google Analytics ID</label>
             <input type="text" value={settings.analyticsId} onChange={(e) => setSettings({ ...settings, analyticsId: e.target.value })} className="form-input h-11 text-sm font-mono" />
           </div>
         </div>
       </div>
+
 
       {/* Social */}
       <div className="glass-card p-7">
@@ -111,20 +167,21 @@ export default function AdminSettingsPage() {
                 <p className="text-xs text-white/40 mt-0.5">{desc}</p>
               </div>
               <button
-                onClick={() => setSettings({ ...settings, [key]: !(settings as any)[key] })}
-                className={`relative w-11 h-6 rounded-full transition-all duration-300 shrink-0 ${(settings as any)[key] ? 'bg-brand-500' : 'bg-white/10'}`}
+                onClick={() => toggleBool(key as keyof typeof settings)}
+                className={`relative w-11 h-6 rounded-full transition-all duration-300 shrink-0 ${bool(key as keyof typeof settings) ? 'bg-brand-500' : 'bg-white/10'}`}
                 role="switch"
-                aria-checked={(settings as any)[key]}
+                aria-checked={bool(key as keyof typeof settings)}
               >
-                <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-all duration-300 ${(settings as any)[key] ? 'left-6' : 'left-1'}`} />
+                <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-all duration-300 ${bool(key as keyof typeof settings) ? 'left-6' : 'left-1'}`} />
               </button>
             </div>
           ))}
         </div>
       </div>
 
-      <button onClick={save} className="btn-primary py-3.5 px-8 w-fit">
-        <Save className="w-4 h-4" /> Save Settings
+      <button onClick={save} disabled={saving} className="btn-primary py-3.5 px-8 w-fit disabled:opacity-60">
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+        {saving ? 'Saving…' : 'Save Settings'}
       </button>
     </div>
   );

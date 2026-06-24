@@ -2,7 +2,7 @@
 
 import { Calendar, Clock, Mail, CheckCircle, XCircle, Trash2, Edit3, ExternalLink, X, Save, User } from 'lucide-react';
 import { useState } from 'react';
-import ActionMenu from '@/components/ActionMenu';
+import ActionMenu from '@/components/atoms/ActionMenu';
 import toast from 'react-hot-toast';
 
 const MOCK_BOOKINGS = [

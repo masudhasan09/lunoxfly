@@ -175,7 +175,7 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
           <div className="glass-card p-6 text-center">
             <Image src={post.author.avatar} alt={post.author.name} width={72} height={72} className="rounded-full object-cover w-18 h-18 mx-auto mb-3" />
             <p className="font-heading font-bold text-white mb-1">{post.author.name}</p>
-            <p className="text-xs text-white/40 mb-4">Senior Video Editor at FrameCraft</p>
+            <p className="text-xs text-white/40 mb-4">Senior Video Editor at LunoxFly</p>
             <Link href="/book" className="btn-primary w-full justify-center text-sm py-2.5">Book a Call</Link>
           </div>
 

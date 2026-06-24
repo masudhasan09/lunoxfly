@@ -1,4 +1,4 @@
-import ScrollReveal from '@/components/ScrollReveal';
+import ScrollReveal from '@/components/atoms/ScrollReveal';
 import { SERVICES } from '@/lib/data';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Zap } from 'lucide-react';

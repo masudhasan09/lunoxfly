@@ -1,4 +1,4 @@
-import ScrollReveal from '@/components/ScrollReveal';
+import ScrollReveal from '@/components/atoms/ScrollReveal';
 import { BLOG_POSTS } from '@/lib/data';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description: 'Video editing tutorials, industry insights, business tips, and behind-the-scenes from the FrameCraft Studio team.',
+  description: 'Video editing tutorials, industry insights, business tips, and behind-the-scenes from the LunoxFly team.',
 };
 
 const CATEGORIES = ['All', 'Tutorial', 'Guide', 'Business', 'Strategy'];

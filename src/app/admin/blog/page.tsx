@@ -6,7 +6,7 @@ import { Plus, Check, X, Eye, Search, ExternalLink, Copy, Send, Edit3 } from 'lu
 import Image from 'next/image';
 import { formatDate } from '@/lib/utils';
 import toast from 'react-hot-toast';
-import ActionMenu from '@/components/ActionMenu';
+import ActionMenu from '@/components/atoms/ActionMenu';
 
 type Post = typeof BLOG_POSTS[0] & { status: string };
 

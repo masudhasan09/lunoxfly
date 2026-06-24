@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Search, Plus, Shield, Edit3, Trash2, UserCheck, UserX, Mail, KeyRound, ExternalLink, Save } from 'lucide-react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
-import ActionMenu from '@/components/ActionMenu';
+import ActionMenu from '@/components/atoms/ActionMenu';
 
 type User = {
   id: string;
@@ -22,6 +22,53 @@ const ROLE_LABELS: Record<string, string> = {
   PRICING_MGR: 'Pricing Mgr',
   MEMBER: 'Member',
 };
+
+// ── Custom Role Dropdown (avoids OS/GTK theme overriding native select) ──
+function RoleDropdown({ value, onChange, onSave, isDirty }: {
+  value: string;
+  onChange: (role: string) => void;
+  onSave: () => void;
+  isDirty: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="flex items-center gap-2">
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-white border border-white/10 bg-white/[0.05] hover:bg-white/[0.09] transition-all min-w-[100px] justify-between"
+        >
+          <span>{ROLE_LABELS[value] ?? value}</span>
+          <svg className={`w-3 h-3 text-white/40 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+        </button>
+        {open && (
+          <div className="absolute top-full left-0 mt-1 z-50 w-36 rounded-xl border border-white/10 bg-[#0e0e1a] shadow-[0_8px_32px_rgba(0,0,0,0.6)] overflow-hidden">
+            {Object.entries(ROLE_LABELS).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => { onChange(key); setOpen(false); }}
+                className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors ${value === key ? 'text-violet-400 bg-violet-500/10' : 'text-white/80 hover:bg-white/[0.06] hover:text-white'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {isDirty && (
+        <button
+          onClick={onSave}
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 transition-all shrink-0"
+        >
+          <Save className="w-3 h-3" /> Save
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -126,8 +173,8 @@ export default function AdminUsersPage() {
               </div>
               <div>
                 <label className="text-xs text-white/50 mb-1.5 block">Role</label>
-                <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="form-input h-11 text-sm">
-                  {Object.keys(ROLE_LABELS).map((r) => <option key={r} value={r} className="bg-[#0e0e20] text-white">{ROLE_LABELS[r]}</option>)}
+                <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="form-input h-11 text-sm" style={{ color: 'white', background: 'rgba(255,255,255,0.06)' }}>
+                  {Object.keys(ROLE_LABELS).map((r) => <option key={r} value={r} style={{ background: '#0e0e20', color: 'white' }}>{ROLE_LABELS[r]}</option>)}
                 </select>
               </div>
               <div className="flex gap-3 mt-2">
@@ -184,24 +231,12 @@ export default function AdminUsersPage() {
                     </div>
                   </td>
                   <td>
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={pendingRoles[user.id] ?? user.role}
-                        onChange={(e) => onRoleChange(user.id, e.target.value)}
-                        className="form-input h-8 text-xs px-2 w-auto"
-                      >
-                        {Object.keys(ROLE_LABELS).map((r) => <option key={r} value={r} className="bg-[#0e0e20] text-white">{ROLE_LABELS[r]}</option>)}
-                      </select>
-                      {pendingRoles[user.id] && (
-                        <button
-                          onClick={() => saveRole(user.id)}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-brand-500 hover:bg-brand-400 transition-all shrink-0"
-                          title="Save role change"
-                        >
-                          <Save className="w-3 h-3" /> Save
-                        </button>
-                      )}
-                    </div>
+                    <RoleDropdown
+                      value={pendingRoles[user.id] ?? user.role}
+                      onChange={(role) => onRoleChange(user.id, role)}
+                      onSave={() => saveRole(user.id)}
+                      isDirty={!!pendingRoles[user.id]}
+                    />
                   </td>
                   <td>
                     {user.status === 'active'

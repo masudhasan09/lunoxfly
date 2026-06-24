@@ -33,7 +33,7 @@ export default function Navbar() {
               <Play className="w-4 h-4 text-white fill-white" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-heading font-bold text-white text-base tracking-tight">FrameCraft</span>
+              <span className="font-heading font-bold text-white text-base tracking-tight">LunoxFly</span>
               <span className="text-[10px] text-white/40 tracking-widest uppercase">Studio</span>
             </div>
           </Link>
@@ -91,7 +91,7 @@ export default function Navbar() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
               <Play className="w-3.5 h-3.5 text-white fill-white" />
             </div>
-            <span className="font-heading font-bold text-white">FrameCraft</span>
+            <span className="font-heading font-bold text-white">LunoxFly</span>
           </Link>
           <button onClick={() => setMobileOpen(false)} className="text-white/50 hover:text-white">
             <X className="w-5 h-5" />

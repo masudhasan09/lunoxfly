@@ -1,28 +1,70 @@
-import ScrollReveal from '@/components/ScrollReveal';
-import { PRICING_PLANS } from '@/lib/data';
+import ScrollReveal from '@/components/atoms/ScrollReveal';
+import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import { ArrowRight, Check, X, Zap } from 'lucide-react';
 
-const COMPARISON = [
+export const revalidate = 0;
+
+interface CompRow {
+  feature: string;
+  starter: string;
+  advance: string;
+  custom: string;
+}
+
+interface Plan {
+  id: string;
+  planKey: string;
+  name: string;
+  tagline: string;
+  price: number;
+  popular: boolean;
+  features: string[];
+  notIncluded: string[];
+  sortOrder: number;
+}
+
+const DEFAULT_COMPARISON: CompRow[] = [
   { feature: 'Videos per project', starter: '2', advance: '8', custom: 'Unlimited' },
   { feature: 'Max duration', starter: '10 min', advance: '30 min', custom: 'Unlimited' },
   { feature: 'Color grading', starter: 'Basic', advance: 'Advanced', custom: 'Full suite' },
-  { feature: 'Motion graphics', starter: false, advance: true, custom: true },
-  { feature: 'Rush delivery', starter: false, advance: false, custom: true },
-  { feature: 'Dedicated editor', starter: false, advance: true, custom: 'Senior editor' },
+  { feature: 'Motion graphics', starter: 'false', advance: 'true', custom: 'true' },
+  { feature: 'Rush delivery', starter: 'false', advance: 'false', custom: 'true' },
+  { feature: 'Dedicated editor', starter: 'false', advance: 'true', custom: 'Senior editor' },
   { feature: 'Revision rounds', starter: '2', advance: '5', custom: 'Unlimited' },
-  { feature: 'Raw file access', starter: false, advance: false, custom: true },
-  { feature: 'Priority support', starter: false, advance: false, custom: true },
-  { feature: 'White-label', starter: false, advance: false, custom: true },
+  { feature: 'Raw file access', starter: 'false', advance: 'false', custom: 'true' },
+  { feature: 'Priority support', starter: 'false', advance: 'false', custom: 'true' },
+  { feature: 'White-label', starter: 'false', advance: 'false', custom: 'true' },
 ];
 
-const PLAN_ACCENT: Record<string, string> = {
-  starter: '',
-  advance: 'featured',
-  custom: '',
-};
+async function getPlans(): Promise<Plan[]> {
+  try {
+    const rows = await prisma.pricingPlan.findMany({ orderBy: { sortOrder: 'asc' } });
+    return rows.map((p) => ({
+      ...p,
+      features: JSON.parse(p.features) as string[],
+      notIncluded: JSON.parse(p.notIncluded) as string[],
+    }));
+  } catch { return []; }
+}
 
-export default function PricingPage() {
+async function getComparison(): Promise<CompRow[]> {
+  try {
+    const setting = await prisma.setting.findUnique({ where: { key: 'comparisonTable' } });
+    if (setting?.value) return JSON.parse(setting.value) as CompRow[];
+  } catch {}
+  return DEFAULT_COMPARISON;
+}
+
+function CellValue({ val }: { val: string }) {
+  if (val === 'true') return <Check className="w-4 h-4 text-green-400 mx-auto" />;
+  if (val === 'false') return <X className="w-4 h-4 text-white/20 mx-auto" />;
+  return <span className="text-sm text-white/65">{val}</span>;
+}
+
+export default async function PricingPage() {
+  const [plans, comparison] = await Promise.all([getPlans(), getComparison()]);
+
   return (
     <>
       {/* Hero */}
@@ -47,9 +89,9 @@ export default function PricingPage() {
       <section className="py-16">
         <div className="section-container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {PRICING_PLANS.map((plan, i) => (
-              <ScrollReveal key={plan.id} delay={i * 100}>
-                <div className={`pricing-card h-full flex flex-col ${PLAN_ACCENT[plan.id] ?? ''}`}>
+            {plans.map((plan, i) => (
+              <ScrollReveal key={plan.planKey} delay={i * 100}>
+                <div className={`pricing-card h-full flex flex-col ${plan.popular ? 'featured' : ''}`}>
                   {plan.popular && (
                     <div className="absolute top-4 right-4">
                       <span className="badge-accent text-xs">Most Popular</span>
@@ -59,35 +101,26 @@ export default function PricingPage() {
                     <h3 className="font-heading text-2xl font-bold text-white mb-1">{plan.name}</h3>
                     <p className="text-sm text-white/45">{plan.tagline}</p>
                   </div>
-
                   <div className="flex items-end gap-2 mb-1">
                     <span className="font-heading text-5xl font-bold text-white">
                       ${plan.price.toLocaleString()}
                     </span>
                   </div>
                   <p className="text-xs text-white/40 mb-5">Starting price per project</p>
-
                   <div className="section-divider my-1 mb-5" />
-
                   <ul className="flex flex-col gap-3 flex-1 mb-6">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-white/70">
-                        <Check className="w-4 h-4 text-brand-400 shrink-0 mt-0.5" />
-                        {f}
+                        <Check className="w-4 h-4 text-brand-400 shrink-0 mt-0.5" /> {f}
                       </li>
                     ))}
                     {plan.notIncluded.map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-white/25 line-through decoration-white/15">
-                        <X className="w-4 h-4 text-white/20 shrink-0 mt-0.5" />
-                        {f}
+                        <X className="w-4 h-4 text-white/20 shrink-0 mt-0.5" /> {f}
                       </li>
                     ))}
                   </ul>
-
-                  <Link
-                    href="/book"
-                    className={plan.popular ? 'btn-primary justify-center py-3.5' : 'btn-secondary justify-center py-3.5'}
-                  >
+                  <Link href="/book" className={plan.popular ? 'btn-primary justify-center py-3.5' : 'btn-secondary justify-center py-3.5'}>
                     Get a Quote <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -97,7 +130,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* Comparison Table */}
+      {/* Comparison Table — loaded from DB */}
       <section className="py-16">
         <div className="section-container">
           <ScrollReveal className="text-center mb-12">
@@ -111,26 +144,24 @@ export default function PricingPage() {
                 <thead>
                   <tr>
                     <th className="w-1/2">Feature</th>
-                    <th className="text-center text-white/60">Starter</th>
-                    <th className="text-center text-brand-400">Advance</th>
-                    <th className="text-center text-cyan-400">Custom</th>
+                    <th className="text-center text-white/60">
+                      {plans[0]?.name ?? 'Starter'}
+                    </th>
+                    <th className="text-center text-brand-400">
+                      {plans[1]?.name ?? 'Advance'}
+                    </th>
+                    <th className="text-center text-cyan-400">
+                      {plans[2]?.name ?? 'Custom'}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {COMPARISON.map((row) => (
+                  {comparison.map((row) => (
                     <tr key={row.feature}>
                       <td className="font-medium text-white/70">{row.feature}</td>
-                      {(['starter', 'advance', 'custom'] as const).map((col) => (
-                        <td key={col} className="text-center">
-                          {typeof row[col] === 'boolean' ? (
-                            row[col]
-                              ? <Check className="w-4 h-4 text-green-400 mx-auto" />
-                              : <X className="w-4 h-4 text-white/20 mx-auto" />
-                          ) : (
-                            <span className="text-sm text-white/65">{row[col]}</span>
-                          )}
-                        </td>
-                      ))}
+                      <td className="text-center"><CellValue val={row.starter} /></td>
+                      <td className="text-center"><CellValue val={row.advance} /></td>
+                      <td className="text-center"><CellValue val={row.custom} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -150,7 +181,7 @@ export default function PricingPage() {
             { q: 'Are these prices per project or monthly?', a: 'All our plans are priced per project. You pay once for the scope of work agreed upon — no recurring subscriptions.' },
             { q: 'What video formats do you deliver?', a: 'We deliver MP4 (H.264/H.265) by default, plus ProRes, MOV, or any format you need for broadcast.' },
             { q: 'Do I own the final videos?', a: 'Absolutely. Once delivered and paid, you own full rights to all final deliverables.' },
-            { q: 'Can I get a custom quote?', a: 'Yes! The Custom plan is built around your exact needs. Book a free call and we\'ll put together a tailored proposal.' },
+            { q: 'Can I get a custom quote?', a: "Yes! The Custom plan is built around your exact needs. Book a free call and we'll put together a tailored proposal." },
             { q: 'How do I send footage?', a: 'Via Frame.io, Google Drive, Dropbox, or WeTransfer — whatever works best for you.' },
           ].map((item) => (
             <ScrollReveal key={item.q}>

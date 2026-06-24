@@ -78,7 +78,7 @@ export default function LoginPage() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-glow group-hover:shadow-glow-lg transition-all">
             <Play className="w-4 h-4 text-white fill-white" />
           </div>
-          <span className="font-heading font-bold text-white text-xl">FrameCraft Studio</span>
+          <span className="font-heading font-bold text-white text-xl">LunoxFly</span>
         </Link>
 
         <div className="glass-card p-8">
@@ -98,7 +98,7 @@ export default function LoginPage() {
           </div>
 
           <h1 className="font-heading text-2xl font-bold text-white mb-1">
-            {mode === 'login' ? 'Welcome back' : 'Join FrameCraft'}
+            {mode === 'login' ? 'Welcome back' : 'Join LunoxFly'}
           </h1>
           <p className="text-sm text-white/45 mb-7">
             {mode === 'login'
@@ -198,17 +198,6 @@ export default function LoginPage() {
             <Chrome className="w-4 h-4" />
             Continue with Google
           </button>
-        </div>
-
-        {/* Demo credentials hint */}
-        <div className="glass-card p-4 mt-4">
-          <p className="text-xs text-white/35 mb-2 text-center">Demo credentials</p>
-          <div className="grid grid-cols-2 gap-1 text-[11px] font-mono">
-            <span className="text-white/40">admin@framecraft.com</span><span className="text-white/60">admin123</span>
-            <span className="text-white/40">editor@framecraft.com</span><span className="text-white/60">editor123</span>
-            <span className="text-white/40">pricing@framecraft.com</span><span className="text-white/60">pricing123</span>
-            <span className="text-white/40">member@framecraft.com</span><span className="text-white/60">member123</span>
-          </div>
         </div>
       </div>
     </div>
