@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import ScrollReveal from '@/components/atoms/ScrollReveal';
 import { SERVICES } from '@/lib/data';
 import Link from 'next/link';

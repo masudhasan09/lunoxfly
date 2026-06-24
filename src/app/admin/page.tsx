@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 // Pure Server Component — only data fetching, no browser APIs
 import { prisma } from '@/lib/prisma';
 import { PORTFOLIO_ITEMS } from '@/lib/data';
