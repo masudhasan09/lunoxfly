@@ -4,6 +4,7 @@ import { compareSync } from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 
 export const authOptions: AuthOptions = {
+  secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: 'jwt' },
   pages: { signIn: '/login' },
   providers: [
