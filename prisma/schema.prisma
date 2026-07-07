@@ -88,6 +88,15 @@ model PortfolioItem {
   updatedAt   DateTime @updatedAt
 }
 
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
 model PricingPlan {
   id          String   @id @default(cuid())
   planKey     String   @unique   // "starter" | "advance" | "custom"

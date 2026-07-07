@@ -22,7 +22,9 @@ export const authOptions: AuthOptions = {
         });
 
         if (!user) return null;
-        if (user.status === 'suspended') return null;
+        // Only 'active' accounts may log in — 'pending' users must be approved
+        // by an admin first, 'suspended' accounts are locked.
+        if (user.status !== 'active') return null;
 
         const passwordMatch = compareSync(credentials.password, user.password);
         if (!passwordMatch) return null;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Search, Plus, Shield, Edit3, Trash2, UserCheck, UserX, Mail, KeyRound, ExternalLink, Save } from 'lucide-react';
+import { Search, Plus, Shield, Trash2, UserCheck, UserX, Mail, KeyRound, ExternalLink, Save, Eye, EyeOff, X } from 'lucide-react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import ActionMenu from '@/components/atoms/ActionMenu';
@@ -78,6 +78,11 @@ export default function AdminUsersPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('MEMBER');
   const [pendingRoles, setPendingRoles] = useState<Record<string, string>>({});
+  const [resetTarget, setResetTarget] = useState<User | null>(null);
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetConfirm, setResetConfirm] = useState('');
+  const [showResetPass, setShowResetPass] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -144,6 +149,30 @@ export default function AdminUsersPage() {
       setUsers(prev => prev.map(u => u.id === id ? { ...u, status: 'active' } : u));
       toast.success('User approved.');
     }
+  };
+
+  const handleAdminReset = async () => {
+    if (!resetTarget) return;
+    if (resetPassword.length < 8) { toast.error('Password must be at least 8 characters.'); return; }
+    if (resetPassword !== resetConfirm) { toast.error('Passwords do not match.'); return; }
+    setResetLoading(true);
+    try {
+      const res = await fetch(`/api/users/${resetTarget.id}/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: resetPassword }),
+      });
+      if (res.ok) {
+        toast.success(`Password reset for ${resetTarget.name}`);
+        setResetTarget(null);
+        setResetPassword('');
+        setResetConfirm('');
+      } else {
+        const d = await res.json();
+        toast.error(d.error ?? 'Failed to reset password.');
+      }
+    } catch { toast.error('Network error.'); }
+    finally { setResetLoading(false); }
   };
 
   return (
@@ -259,7 +288,7 @@ export default function AdminUsersPage() {
                       )}
                       <ActionMenu items={[
                         { label: 'View profile', icon: <ExternalLink className="w-3.5 h-3.5" />, onClick: () => toast(`Viewing ${user.name}`) },
-                        { label: 'Reset password', icon: <KeyRound className="w-3.5 h-3.5" />, onClick: () => toast.success(`Password reset sent to ${user.email}`) },
+                        { label: 'Reset password', icon: <KeyRound className="w-3.5 h-3.5" />, onClick: () => { setResetTarget(user); setResetPassword(''); setResetConfirm(''); setShowResetPass(false); } },
                         { label: user.status === 'active' ? 'Suspend user' : 'Activate user', icon: <UserX className="w-3.5 h-3.5" />, onClick: async () => {
                           const newStatus = user.status === 'active' ? 'suspended' : 'active';
                           const res = await fetch(`/api/users/${user.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: newStatus }) });
@@ -278,6 +307,67 @@ export default function AdminUsersPage() {
           <div className="py-16 text-center text-white/30 text-sm">No users found.</div>
         )}
       </div>
+
+      {/* Reset Password Modal */}
+      {resetTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#0e0e20] p-8 shadow-[0_24px_80px_rgba(0,0,0,0.6)]">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-heading text-xl font-bold text-white flex items-center gap-2">
+                <KeyRound className="w-5 h-5 text-brand-400" /> Reset Password
+              </h2>
+              <button onClick={() => setResetTarget(null)} className="text-white/30 hover:text-white transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-sm text-white/45 mb-6">
+              Setting a new password for <span className="text-white/80 font-medium">{resetTarget.name}</span> ({resetTarget.email})
+            </p>
+            <div className="flex flex-col gap-4">
+              <div>
+                <label className="text-xs text-white/50 mb-1.5 block">New Password</label>
+                <div className="relative">
+                  <input
+                    type={showResetPass ? 'text' : 'password'}
+                    placeholder="Min. 8 characters"
+                    className="form-input h-11 text-sm pr-10"
+                    value={resetPassword}
+                    onChange={(e) => setResetPassword(e.target.value)}
+                    minLength={8}
+                  />
+                  <button type="button" onClick={() => setShowResetPass(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
+                    {showResetPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-white/50 mb-1.5 block">Confirm Password</label>
+                <input
+                  type={showResetPass ? 'text' : 'password'}
+                  placeholder="Repeat password"
+                  className={`form-input h-11 text-sm ${resetConfirm && resetConfirm !== resetPassword ? 'border-red-500/50' : ''}`}
+                  value={resetConfirm}
+                  onChange={(e) => setResetConfirm(e.target.value)}
+                  minLength={8}
+                />
+                {resetConfirm && resetConfirm !== resetPassword && (
+                  <p className="text-xs text-red-400 mt-1">Passwords do not match</p>
+                )}
+              </div>
+              <div className="flex gap-3 mt-2">
+                <button
+                  onClick={handleAdminReset}
+                  disabled={resetLoading || !resetPassword || !resetConfirm}
+                  className="btn-primary flex-1 justify-center py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {resetLoading ? <span className="flex items-center gap-2"><span className="spinner" />Updating…</span> : 'Update Password'}
+                </button>
+                <button onClick={() => setResetTarget(null)} className="btn-secondary flex-1 justify-center py-3 text-sm">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* RBAC Matrix */}
       <div className="glass-card p-6">

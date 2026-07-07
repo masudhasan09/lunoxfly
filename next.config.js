@@ -14,7 +14,35 @@ const nextConfig = {
     ],
   },
   experimental: {
-    serverActions: { allowedOrigins: ['localhost:3000'] },
+    serverActions: {
+      // Allow Server Actions from both local dev and all Vercel preview/production domains.
+      // Without the production domain here, Server Actions silently fail on Vercel.
+      allowedOrigins: [
+        'localhost:3000',
+        'localhost:3001',
+        // Add your production domain(s) below once known, e.g.:
+        // 'lunoxfly.vercel.app',
+        // 'www.lunoxfly.com',
+      ],
+    },
+  },
+  // Security headers — applied to all routes
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          // Prevent your site from being embedded in iframes (clickjacking)
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          // Enforce MIME type sniffing protection
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          // Only send referrer on same-origin requests
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          // Restrict browser features
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
   },
 };
 

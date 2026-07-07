@@ -1,14 +1,15 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
-// GET /api/pricing  →  return all plans sorted by sortOrder
+// GET /api/pricing — public, read-only
 export async function GET() {
   try {
     const plans = await prisma.pricingPlan.findMany({
       orderBy: { sortOrder: 'asc' },
     });
-    // Parse JSON strings back to arrays
     return NextResponse.json(
       plans.map((p) => ({
         ...p,
@@ -22,9 +23,14 @@ export async function GET() {
   }
 }
 
-// PUT /api/pricing  →  body: array of plans to upsert
+// PUT /api/pricing — ADMIN or PRICING_MGR only
 export async function PUT(req: Request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || !['ADMIN', 'PRICING_MGR'].includes(session.user.role)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+
     const plans: Array<{
       planKey: string;
       name: string;
@@ -35,6 +41,10 @@ export async function PUT(req: Request) {
       notIncluded: string[];
       sortOrder?: number;
     }> = await req.json();
+
+    if (!Array.isArray(plans) || plans.length === 0) {
+      return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
+    }
 
     await Promise.all(
       plans.map((p) =>

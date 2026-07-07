@@ -1,8 +1,10 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
-// POST /api/contact  →  saves message to DB; replies with success
+// POST /api/contact — public (contact form submission)
 export async function POST(req: Request) {
   try {
     const { name, email, subject, message } = await req.json();
@@ -11,24 +13,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'All fields are required' }, { status: 400 });
     }
 
-    // Save to database
-    const saved = await prisma.contactMessage.create({
-      data: { name, email, subject, message },
-    });
+    // Basic email format check
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return NextResponse.json({ error: 'Invalid email address' }, { status: 400 });
+    }
 
-    // ── Optional: send notification email to agency ──────────────
-    // If you add nodemailer / Resend / SendGrid later, trigger it here.
-    // Example with nodemailer (uncomment and configure):
-    //
-    // import nodemailer from 'nodemailer';
-    // const transporter = nodemailer.createTransport({ ... });
-    // await transporter.sendMail({
-    //   from: `"LunoxFly Contact" <no-reply@lunoxflystudio.com>`,
-    //   to: 'hello@lunoxflystudio.com',
-    //   subject: `New Contact: ${subject}`,
-    //   html: `<p><b>From:</b> ${name} (${email})</p><p>${message}</p>`,
-    // });
-    // ─────────────────────────────────────────────────────────────
+    // Length limits to prevent abuse
+    if (name.length > 100 || subject.length > 200 || message.length > 5000) {
+      return NextResponse.json({ error: 'Input too long' }, { status: 400 });
+    }
+
+    const saved = await prisma.contactMessage.create({
+      data: {
+        name: String(name).trim(),
+        email: String(email).trim().toLowerCase(),
+        subject: String(subject).trim(),
+        message: String(message).trim(),
+      },
+    });
 
     return NextResponse.json({ ok: true, id: saved.id });
   } catch (err) {
@@ -37,9 +40,14 @@ export async function POST(req: Request) {
   }
 }
 
-// GET /api/contact  →  admin: list all messages (newest first)
+// GET /api/contact — ADMIN only
 export async function GET() {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+
     const messages = await prisma.contactMessage.findMany({
       orderBy: { createdAt: 'desc' },
     });
